@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Cloro en Línea</string>
+    <string name="canal_criticas">Alertas críticas de cloro</string>
+    <string name="canal_criticas_desc">Mediciones bajo 2 ppm o sobre 6 ppm</string>
+    <string name="canal_advertencias">Advertencias de cloro</string>
+    <string name="canal_advertencias_desc">Mediciones fuera del rango normal (3 a 5 ppm)</string>
+</resources>

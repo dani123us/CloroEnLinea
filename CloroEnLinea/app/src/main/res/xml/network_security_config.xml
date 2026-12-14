@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los microservicios corren en el PC con HTTP (sin certificado), por eso se permite texto plano.
+     La API externa (Open-Meteo) igual se consume por HTTPS. En producción se usaría solo HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

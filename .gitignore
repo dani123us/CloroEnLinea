@@ -1,0 +1,14 @@
+# Android
+CloroEnLinea/.gradle/
+CloroEnLinea/.kotlin/
+CloroEnLinea/build/
+CloroEnLinea/app/build/
+CloroEnLinea/local.properties
+CloroEnLinea/.idea/
+*.iml
+# Microservicios
+cloro-microservicios/*/target/
+cloro-microservicios/*/data/
+# Sistema
+.DS_Store
+Thumbs.db

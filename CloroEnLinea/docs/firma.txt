@@ -1,0 +1,25 @@
+$ keytool -list -v -keystore keystore/cloroenlinea.jks
+Keystore type: JKS
+Alias name: cloroenlinea
+Creation date: Nov 26, 2026
+Entry type: PrivateKeyEntry
+Owner: CN=Cloro en Linea, OU=DSY1105, O=Duoc UC, L=Santiago, ST=RM, C=CL
+Issuer: CN=Cloro en Linea, OU=DSY1105, O=Duoc UC, L=Santiago, ST=RM, C=CL
+Valid from: Thu Nov 26 02:09:53 CLST 2026 until: Mon Apr 13 01:09:53 CLT 2054
+  SHA256: 03:BE:4F:E7:63:DA:E9:2A:34:55:29:76:8C:F5:71:74:FE:F8:37:A6:2C:93:2A:6A:FE:80:CA:E5:79:07:C7:31
+Signature algorithm name: SHA384withRSA
+Subject Public Key Algorithm: 2048-bit RSA key
+
+$ apksigner verify --verbose --print-certs app-release.apk
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Cloro en Linea, OU=DSY1105, O=Duoc UC, L=Santiago, ST=RM, C=CL
+Signer #1 certificate SHA-256 digest: 03be4fe763dae92a345529768cf57174fef837a62c932a6afe80cae57907c731
+Signer #1 certificate SHA-1 digest: 2c85835e87ffe19ae6d10c29476134f23f003434
+Signer #1 certificate MD5 digest: 4e4f1f0cba49762fd2a94909009e8dc9
