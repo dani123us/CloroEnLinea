@@ -13,4 +13,8 @@ object Seguridad {
             .digest("${email.trim().lowercase()}:$password".toByteArray())
         return bytes.joinToString("") { "%02x".format(it) }
     }
+
+    /** La respuesta de seguridad se compara sin importar mayúsculas ni espacios extra. */
+    fun hashRespuesta(email: String, respuesta: String): String =
+        hashPassword(email, respuesta.trim().lowercase())
 }

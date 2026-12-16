@@ -33,6 +33,39 @@ object Validadores {
         else -> null
     }
 
+    // ---------- Registro de usuario y recuperación de contraseña ----------
+
+    const val MIN_NOMBRE = 3
+    const val MAX_NOMBRE = 60
+    const val MIN_RESPUESTA = 2
+    private val REGEX_NOMBRE = Regex("^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' ]+$")
+
+    fun validarNombre(nombre: String): String? = when {
+        nombre.isBlank() -> "El nombre es obligatorio"
+        nombre.trim().length < MIN_NOMBRE -> "Escribe al menos $MIN_NOMBRE letras"
+        nombre.trim().length > MAX_NOMBRE -> "Máximo $MAX_NOMBRE caracteres"
+        !REGEX_NOMBRE.matches(nombre.trim()) -> "Solo letras y espacios"
+        else -> null
+    }
+
+    /** Para cuentas nuevas se pide una contraseña más segura que la del login (letras y números). */
+    fun validarPasswordNueva(password: String): String? = validarPassword(password) ?: when {
+        password.none { it.isDigit() } || password.none { it.isLetter() } -> "Debe combinar letras y números"
+        else -> null
+    }
+
+    fun validarConfirmacion(password: String, confirmacion: String): String? = when {
+        confirmacion.isBlank() -> "Repite la contraseña"
+        confirmacion != password -> "Las contraseñas no coinciden"
+        else -> null
+    }
+
+    fun validarRespuestaSeguridad(respuesta: String): String? = when {
+        respuesta.isBlank() -> "La respuesta es obligatoria"
+        respuesta.trim().length < MIN_RESPUESTA -> "Escribe al menos $MIN_RESPUESTA caracteres"
+        else -> null
+    }
+
     // ---------- Registro de medición ----------
 
     fun validarPunto(puntoCodigo: String?): String? =

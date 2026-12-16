@@ -12,7 +12,7 @@ import cl.duoc.cloroenlinea.domain.model.TipoPunto
 
 /**
  * Carga la PRIMERA vez que se abre la app lo mínimo para poder iniciar sesión sin conexión:
- * 3 granjas, sus 12 puntos y los 15 usuarios ficticios (respuestas 10 y 34).
+ * 3 granjas, sus 12 puntos y los 16 usuarios ficticios (copia local de ms-usuarios) (respuestas 10 y 34).
  * Las mediciones y alertas se descargan desde los microservicios al sincronizar.
  */
 class DatosIniciales(private val db: AppDatabase) {
@@ -61,7 +61,8 @@ class DatosIniciales(private val db: AppDatabase) {
             Triple(12L, "Andrés Morales", "supervisor3@cloro.cl") to (Rol.SUPERVISOR to listOf("G1")),
             Triple(13L, "Carolina Díaz", "supervisor4@cloro.cl") to (Rol.SUPERVISOR to listOf("G2", "G3")),
             Triple(14L, "Patricio Reyes", "jefatura@cloro.cl") to (Rol.JEFATURA to todas),
-            Triple(15L, "Mónica Álvarez", "jefatura2@cloro.cl") to (Rol.JEFATURA to todas)
+            Triple(15L, "Mónica Álvarez", "jefatura2@cloro.cl") to (Rol.JEFATURA to todas),
+            Triple(16L, "Sofía Ramírez", "admin@cloro.cl") to (Rol.ADMINISTRADOR to todas)
         )
         db.usuarioDao().insertarUsuarios(datos.map { (u, rolGranjas) ->
             UsuarioEntity(u.first, u.second, u.third, Seguridad.hashPassword(u.third, Config.PASSWORD_DEMO), rolGranjas.first)

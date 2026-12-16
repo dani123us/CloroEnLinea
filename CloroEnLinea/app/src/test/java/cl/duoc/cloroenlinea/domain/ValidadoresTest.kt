@@ -84,4 +84,26 @@ class ValidadoresTest {
         assertNotNull(Validadores.validarLongitud("181"))
         assertNull(Validadores.validarLongitud("-71.2153"))
     }
+
+    @Test
+    fun registroDeUsuario() {
+        assertNotNull(Validadores.validarNombre(""))
+        assertNotNull(Validadores.validarNombre("Al"))
+        assertNotNull(Validadores.validarNombre("Ana 123"))
+        assertNotNull(Validadores.validarNombre("A".repeat(61)))
+        assertNull(Validadores.validarNombre("Ana Pérez"))
+
+        assertNotNull(Validadores.validarPasswordNueva("abc"))       // muy corta
+        assertNotNull(Validadores.validarPasswordNueva("solotexto"))  // sin números
+        assertNotNull(Validadores.validarPasswordNueva("123456"))     // sin letras
+        assertNull(Validadores.validarPasswordNueva("Cloro123"))
+
+        assertNotNull(Validadores.validarConfirmacion("Cloro123", ""))
+        assertEquals("Las contraseñas no coinciden", Validadores.validarConfirmacion("Cloro123", "Cloro124"))
+        assertNull(Validadores.validarConfirmacion("Cloro123", "Cloro123"))
+
+        assertNotNull(Validadores.validarRespuestaSeguridad(" "))
+        assertNotNull(Validadores.validarRespuestaSeguridad("a"))
+        assertNull(Validadores.validarRespuestaSeguridad("cloro"))
+    }
 }

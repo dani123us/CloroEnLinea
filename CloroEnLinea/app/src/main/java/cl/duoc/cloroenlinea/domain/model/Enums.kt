@@ -9,7 +9,8 @@ package cl.duoc.cloroenlinea.domain.model
 enum class Rol(val etiqueta: String) {
     OPERARIO("Operario"),
     SUPERVISOR("Supervisor"),
-    JEFATURA("Jefatura")
+    JEFATURA("Jefatura"),
+    ADMINISTRADOR("Administrador")
 }
 
 /** Estado de una medición de cloro libre según los rangos (pregunta 1). */
