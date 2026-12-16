@@ -1,17 +1,19 @@
 # Microservicios – Cloro en Línea
 
-Dos proyectos Spring Boot 3.3 (Java 17, Maven) independientes, cada uno con su propia base de datos.
+Tres proyectos Spring Boot 3.3 (Java 17, Maven) independientes, cada uno con su propia base de datos.
 
 | Servicio | Puerto | Responsabilidad | Base de datos |
 |---|---|---|---|
 | `ms-monitoreo` | 8081 | Granjas, puntos de medición y mediciones | H2 `./data/monitoreo` |
 | `ms-alertas` | 8082 | Alertas y acciones correctivas | H2 `./data/alertas` |
+| `ms-usuarios` | 8083 | Registro, login, recuperación de contraseña y roles | H2 `./data/usuarios` |
 
 ## Ejecutar
 
 ```bash
 cd ms-monitoreo && ./mvnw spring-boot:run     # Windows: mvnw.cmd spring-boot:run
 cd ms-alertas   && ./mvnw spring-boot:run
+cd ms-usuarios  && ./mvnw spring-boot:run
 ```
 
 O compilar y ejecutar el `.jar`:
@@ -20,8 +22,8 @@ O compilar y ejecutar el `.jar`:
 java -jar target/ms-monitoreo-1.0.0.jar
 ```
 
-- Swagger UI: http://localhost:8081/swagger-ui.html · http://localhost:8082/swagger-ui.html
-- Consola H2: http://localhost:8081/h2-console (JDBC URL `jdbc:h2:file:./data/monitoreo`, usuario `sa`, sin contraseña). En alertas: puerto 8082 y `./data/alertas`.
+- Swagger UI: http://localhost:8081/swagger-ui.html · http://localhost:8082/swagger-ui.html · http://localhost:8083/swagger-ui.html
+- Consola H2: http://localhost:8081/h2-console (JDBC URL `jdbc:h2:file:./data/monitoreo`, usuario `sa`, sin contraseña). En alertas: puerto 8082 y `./data/alertas`. En usuarios: puerto 8083 y `./data/usuarios`.
 - Pruebas: `./mvnw test`
 
 ### Usar MySQL en vez de H2 (opcional)
