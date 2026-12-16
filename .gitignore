@@ -6,9 +6,15 @@ CloroEnLinea/app/build/
 CloroEnLinea/local.properties
 CloroEnLinea/.idea/
 *.iml
-# Microservicios
+# Microservicios (compilados y bases H2 locales)
 cloro-microservicios/*/target/
 cloro-microservicios/*/data/
+cloro-microservicios/*/.idea/
+data/
+*.mv.db
+*.trace.db
+# IDE
+.idea/
 # Sistema
 .DS_Store
 Thumbs.db
