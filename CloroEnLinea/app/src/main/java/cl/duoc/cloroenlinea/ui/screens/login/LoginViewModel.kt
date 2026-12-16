@@ -60,6 +60,10 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
         it.copy(email = email, password = Config.PASSWORD_DEMO, emailError = null, passwordError = null, errorGeneral = null)
     }
 
+    private fun mostrarError(mensaje: String) = _uiState.update {
+        it.copy(cargando = false, errorGeneral = mensaje, intentosFallidos = it.intentosFallidos + 1)
+    }
+
     fun iniciarSesion() {
         val estado = _uiState.value
         val errorEmail = Validadores.validarEmail(estado.email)
@@ -79,15 +83,10 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true, errorGeneral = null) }
-            when (authRepository.login(estado.email, estado.password)) {
+            when (val r = authRepository.login(estado.email, estado.password)) {
                 is ResultadoLogin.Exito -> _uiState.update { it.copy(cargando = false, loginExitoso = true) }
-                ResultadoLogin.CredencialesInvalidas -> _uiState.update {
-                    it.copy(
-                        cargando = false,
-                        errorGeneral = "Correo o contraseña incorrectos",
-                        intentosFallidos = it.intentosFallidos + 1
-                    )
-                }
+                ResultadoLogin.CredencialesInvalidas -> mostrarError("Correo o contraseña incorrectos")
+                is ResultadoLogin.Rechazado -> mostrarError(r.mensaje) // ej: cuenta desactivada
             }
         }
     }

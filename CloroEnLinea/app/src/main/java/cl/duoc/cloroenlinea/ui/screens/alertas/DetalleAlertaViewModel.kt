@@ -14,7 +14,6 @@ import cl.duoc.cloroenlinea.data.repository.MedicionRepository
 import cl.duoc.cloroenlinea.data.repository.ResultadoCierre
 import cl.duoc.cloroenlinea.domain.model.EstadoAlerta
 import cl.duoc.cloroenlinea.domain.model.EstadoCloro
-import cl.duoc.cloroenlinea.domain.model.Rol
 import cl.duoc.cloroenlinea.domain.model.UsuarioSesion
 import cl.duoc.cloroenlinea.domain.validacion.Validadores
 import cl.duoc.cloroenlinea.ui.navigation.Rutas
@@ -81,7 +80,7 @@ data class DetalleAlertaUiState(
 
     /** Editar/eliminar: el autor de la acción o un supervisor, mientras la alerta esté abierta. */
     fun puedeModificar(accion: AccionCorrectivaEntity): Boolean =
-        puedeRegistrarAccion && (accion.usuarioId == usuario?.id || usuario?.rol == Rol.SUPERVISOR)
+        puedeRegistrarAccion && (accion.usuarioId == usuario?.id || usuario?.puedeCerrarAlertas == true)
 
     /** ¿Hay una medición posterior a la alerta que ya volvió al rango normal? */
     val verificacionNormal: Boolean

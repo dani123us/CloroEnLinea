@@ -9,6 +9,7 @@ import cl.duoc.cloroenlinea.data.repository.AlertaRepository
 import cl.duoc.cloroenlinea.data.repository.AuthRepository
 import cl.duoc.cloroenlinea.data.repository.ClimaRepository
 import cl.duoc.cloroenlinea.data.repository.MedicionRepository
+import cl.duoc.cloroenlinea.data.repository.UsuarioRepository
 import cl.duoc.cloroenlinea.nativo.NotificadorAlertas
 import cl.duoc.cloroenlinea.nativo.UbicacionHelper
 
@@ -27,7 +28,11 @@ class AppContainer(context: Context) {
 
     val datosIniciales = DatosIniciales(database)
 
-    val authRepository = AuthRepository(database.usuarioDao(), sesionManager)
+    val authRepository = AuthRepository(
+        database.usuarioDao(), database.granjaDao(), sesionManager, RetrofitClient.usuarios
+    )
+
+    val usuarioRepository = UsuarioRepository(RetrofitClient.usuarios, authRepository)
 
     val alertaRepository = AlertaRepository(
         database.alertaDao(), database.granjaDao(), RetrofitClient.alertas, notificador

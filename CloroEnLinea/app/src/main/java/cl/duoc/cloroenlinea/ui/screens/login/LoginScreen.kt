@@ -39,6 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +58,8 @@ import cl.duoc.cloroenlinea.ui.components.sacudir
 @Composable
 fun LoginScreen(
     onLoginExitoso: () -> Unit,
+    onCrearCuenta: () -> Unit,
+    onRecuperarPassword: () -> Unit,
     viewModel: LoginViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
@@ -155,7 +158,15 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(Modifier.height(28.dp))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                TextButton(onClick = onRecuperarPassword) { Text("¿Olvidaste tu contraseña?") }
+                TextButton(onClick = onCrearCuenta) { Text("Crear cuenta") }
+            }
+
+            Spacer(Modifier.height(20.dp))
             CuentasDemo(onSeleccionar = viewModel::usarCuentaDemo)
         }
     }
@@ -177,6 +188,7 @@ private fun CuentasDemo(onSeleccionar: (String) -> Unit) {
                 AssistChip(onClick = { onSeleccionar("operario@cloro.cl") }, label = { Text("Operario") })
                 AssistChip(onClick = { onSeleccionar("supervisor@cloro.cl") }, label = { Text("Supervisor") })
                 AssistChip(onClick = { onSeleccionar("jefatura@cloro.cl") }, label = { Text("Jefatura") })
+                AssistChip(onClick = { onSeleccionar("admin@cloro.cl") }, label = { Text("Administrador") })
             }
         }
     }

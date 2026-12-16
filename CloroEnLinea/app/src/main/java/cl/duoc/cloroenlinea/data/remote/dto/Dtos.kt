@@ -3,6 +3,7 @@ package cl.duoc.cloroenlinea.data.remote.dto
 import cl.duoc.cloroenlinea.domain.model.EstadoAlerta
 import cl.duoc.cloroenlinea.domain.model.EstadoCloro
 import cl.duoc.cloroenlinea.domain.model.OrigenMedicion
+import cl.duoc.cloroenlinea.domain.model.Rol
 import cl.duoc.cloroenlinea.domain.model.TipoDesviacion
 import cl.duoc.cloroenlinea.domain.model.TipoPunto
 import com.google.gson.annotations.SerializedName
@@ -79,6 +80,34 @@ data class CierreRequest(
     val rol: String,
     val comentario: String
 )
+
+// ---------- ms-usuarios ----------
+
+data class UsuarioDto(
+    val id: Long,
+    val nombre: String,
+    val email: String,
+    val rol: Rol,
+    val activo: Boolean,
+    val granjaIds: List<String>
+)
+
+data class LoginRequest(val email: String, val password: String)
+
+data class RegistroRequest(
+    val nombre: String,
+    val email: String,
+    val password: String,
+    val granjaId: String,
+    val pregunta: String,
+    val respuesta: String
+)
+
+data class PreguntaDto(val email: String, val pregunta: String)
+
+data class RecuperarRequest(val email: String, val respuesta: String, val nuevaPassword: String)
+
+data class CambioUsuarioRequest(val rol: Rol, val activo: Boolean)
 
 // ---------- API externa: Open-Meteo ----------
 

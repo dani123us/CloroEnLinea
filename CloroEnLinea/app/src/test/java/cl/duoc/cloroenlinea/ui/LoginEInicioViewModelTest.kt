@@ -87,6 +87,16 @@ class LoginEInicioViewModelTest {
     }
 
     @Test
+    fun loginRechazadoMuestraElMensajeDelServidor() {
+        coEvery { auth.login(any(), any()) } returns ResultadoLogin.Rechazado("Tu cuenta está desactivada. Contacta al administrador.")
+        val vm = LoginViewModel(auth)
+        vm.usarCuentaDemo("operario@cloro.cl")
+        vm.iniciarSesion()
+        assertEquals("Tu cuenta está desactivada. Contacta al administrador.", vm.uiState.value.errorGeneral)
+        assertEquals(1, vm.uiState.value.intentosFallidos)
+    }
+
+    @Test
     fun inicioVaAPuntosSiHaySesionOALoginSiNo() = runTest(reglaMain.dispatcher) {
         val datos = mockk<DatosIniciales>(relaxed = true)
         coEvery { auth.restaurarSesion() } returns true

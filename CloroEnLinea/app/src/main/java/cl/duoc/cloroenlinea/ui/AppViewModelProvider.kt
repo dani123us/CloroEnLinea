@@ -13,7 +13,10 @@ import cl.duoc.cloroenlinea.ui.screens.alertas.AlertasViewModel
 import cl.duoc.cloroenlinea.ui.screens.alertas.DetalleAlertaViewModel
 import cl.duoc.cloroenlinea.ui.screens.detalle.DetallePuntoViewModel
 import cl.duoc.cloroenlinea.ui.screens.inicio.InicioViewModel
+import cl.duoc.cloroenlinea.ui.screens.cuenta.RecuperarViewModel
+import cl.duoc.cloroenlinea.ui.screens.cuenta.RegistroViewModel
 import cl.duoc.cloroenlinea.ui.screens.login.LoginViewModel
+import cl.duoc.cloroenlinea.ui.screens.usuarios.AdminUsuariosViewModel
 import cl.duoc.cloroenlinea.ui.screens.medicion.RegistrarMedicionViewModel
 import cl.duoc.cloroenlinea.ui.screens.perfil.PerfilViewModel
 import cl.duoc.cloroenlinea.ui.screens.puntos.PuntosViewModel
@@ -28,6 +31,9 @@ object AppViewModelProvider {
         initializer { NavegacionViewModel(contenedor().authRepository, contenedor().alertaRepository) }
         initializer { InicioViewModel(contenedor().datosIniciales, contenedor().authRepository) }
         initializer { LoginViewModel(contenedor().authRepository) }
+        initializer { RegistroViewModel(contenedor().authRepository) }
+        initializer { RecuperarViewModel(contenedor().authRepository) }
+        initializer { AdminUsuariosViewModel(contenedor().authRepository, contenedor().usuarioRepository) }
         initializer { PuntosViewModel(contenedor().authRepository, contenedor().medicionRepository) }
         initializer {
             DetallePuntoViewModel(

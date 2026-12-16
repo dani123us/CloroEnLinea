@@ -1,6 +1,12 @@
 package cl.duoc.cloroenlinea.data.remote
 
 import cl.duoc.cloroenlinea.data.remote.dto.AccionDto
+import cl.duoc.cloroenlinea.data.remote.dto.CambioUsuarioRequest
+import cl.duoc.cloroenlinea.data.remote.dto.LoginRequest
+import cl.duoc.cloroenlinea.data.remote.dto.PreguntaDto
+import cl.duoc.cloroenlinea.data.remote.dto.RecuperarRequest
+import cl.duoc.cloroenlinea.data.remote.dto.RegistroRequest
+import cl.duoc.cloroenlinea.data.remote.dto.UsuarioDto
 import cl.duoc.cloroenlinea.data.remote.dto.AlertaDto
 import cl.duoc.cloroenlinea.data.remote.dto.CierreRequest
 import cl.duoc.cloroenlinea.data.remote.dto.ClimaResponse
@@ -11,6 +17,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -83,4 +90,31 @@ interface OpenMeteoService {
         @Query("current") variables: String = "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
         @Query("timezone") zonaHoraria: String = "auto"
     ): ClimaResponse
+}
+
+/** Microservicio propio ms-usuarios (puerto 8083): cuentas, roles y recuperación de contraseña. */
+interface UsuariosApiService {
+
+    @POST("api/auth/login")
+    suspend fun login(@Body request: LoginRequest): UsuarioDto
+
+    @POST("api/auth/registro")
+    suspend fun registrar(@Body request: RegistroRequest): UsuarioDto
+
+    @GET("api/auth/pregunta")
+    suspend fun pregunta(@Query("email") email: String): PreguntaDto
+
+    @POST("api/auth/recuperar")
+    suspend fun recuperar(@Body request: RecuperarRequest): Response<Unit>
+
+    /** Solo administrador: el encabezado dice quién hace la petición (el servidor revisa su rol). */
+    @GET("api/usuarios")
+    suspend fun usuarios(@Header("X-Usuario-Id") adminId: Long): List<UsuarioDto>
+
+    @PUT("api/usuarios/{id}")
+    suspend fun actualizarUsuario(
+        @Header("X-Usuario-Id") adminId: Long,
+        @Path("id") id: Long,
+        @Body cambio: CambioUsuarioRequest
+    ): UsuarioDto
 }

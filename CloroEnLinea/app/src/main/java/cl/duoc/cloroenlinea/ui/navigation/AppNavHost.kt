@@ -36,7 +36,10 @@ import cl.duoc.cloroenlinea.ui.screens.alertas.AlertasScreen
 import cl.duoc.cloroenlinea.ui.screens.alertas.DetalleAlertaScreen
 import cl.duoc.cloroenlinea.ui.screens.detalle.DetallePuntoScreen
 import cl.duoc.cloroenlinea.ui.screens.inicio.InicioScreen
+import cl.duoc.cloroenlinea.ui.screens.cuenta.RecuperarScreen
+import cl.duoc.cloroenlinea.ui.screens.cuenta.RegistroScreen
 import cl.duoc.cloroenlinea.ui.screens.login.LoginScreen
+import cl.duoc.cloroenlinea.ui.screens.usuarios.AdminUsuariosScreen
 import cl.duoc.cloroenlinea.ui.screens.medicion.RegistrarMedicionScreen
 import cl.duoc.cloroenlinea.ui.screens.perfil.PerfilScreen
 import cl.duoc.cloroenlinea.ui.screens.puntos.PuntosScreen
@@ -115,10 +118,16 @@ fun AppNavHost(
                 })
             }
             composable(Rutas.LOGIN, enterTransition = { fadeIn(tween(DURACION)) }) {
-                LoginScreen(onLoginExitoso = {
-                    navController.navigate(Rutas.PUNTOS) { popUpTo(Rutas.LOGIN) { inclusive = true } }
-                })
+                LoginScreen(
+                    onLoginExitoso = {
+                        navController.navigate(Rutas.PUNTOS) { popUpTo(Rutas.LOGIN) { inclusive = true } }
+                    },
+                    onCrearCuenta = { navController.navigate(Rutas.REGISTRO) },
+                    onRecuperarPassword = { navController.navigate(Rutas.RECUPERAR) }
+                )
             }
+            composable(Rutas.REGISTRO) { RegistroScreen(onVolver = { navController.popBackStack() }) }
+            composable(Rutas.RECUPERAR) { RecuperarScreen(onVolver = { navController.popBackStack() }) }
 
             // ---------- Pestañas ----------
             composable(Rutas.PUNTOS, enterTransition = { fadeIn(tween(DURACION)) }, exitTransition = { fadeOut(tween(DURACION / 2)) }) {
@@ -133,6 +142,9 @@ fun AppNavHost(
             }
             composable(Rutas.RESUMEN, enterTransition = { fadeIn(tween(DURACION)) }, exitTransition = { fadeOut(tween(DURACION / 2)) }) {
                 ResumenScreen(onPuntoClick = { navController.navigate(Rutas.detallePunto(it)) })
+            }
+            composable(Rutas.ADMIN_USUARIOS, enterTransition = { fadeIn(tween(DURACION)) }, exitTransition = { fadeOut(tween(DURACION / 2)) }) {
+                AdminUsuariosScreen()
             }
             composable(Rutas.PERFIL, enterTransition = { fadeIn(tween(DURACION)) }, exitTransition = { fadeOut(tween(DURACION / 2)) }) {
                 PerfilScreen(onSesionCerrada = {

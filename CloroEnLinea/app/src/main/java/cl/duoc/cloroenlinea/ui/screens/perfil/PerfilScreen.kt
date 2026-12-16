@@ -121,6 +121,25 @@ fun PerfilScreen(
                         }
                     }
                 }
+
+                // Cada rol muestra sus propios privilegios (polimorfismo: u.perfil es una subclase de PerfilRol)
+                TituloSeccion("Mi rol: ${u.rol.etiqueta}")
+                ElevatedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(u.perfil.descripcion, style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(6.dp))
+                        u.perfil.privilegios().forEach { privilegio ->
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+                                Icon(
+                                    Icons.Filled.CheckCircle, contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(privilegio, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
             }
 
             TituloSeccion("Granjas asignadas")
@@ -169,6 +188,12 @@ fun PerfilScreen(
                         leadingContent = { Icon(Icons.Filled.Dns, contentDescription = null) },
                         headlineContent = { Text("ms-alertas (propio)") },
                         supportingContent = { Text(BuildConfig.MS_ALERTAS_URL) }
+                    )
+                    ListItem(
+                        colors = sinFondo,
+                        leadingContent = { Icon(Icons.Filled.Dns, contentDescription = null) },
+                        headlineContent = { Text("ms-usuarios (propio)") },
+                        supportingContent = { Text(BuildConfig.MS_USUARIOS_URL) }
                     )
                     ListItem(
                         colors = sinFondo,

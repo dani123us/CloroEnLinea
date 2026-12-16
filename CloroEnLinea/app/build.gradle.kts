@@ -26,13 +26,14 @@ android {
         applicationId = "cl.duoc.cloroenlinea"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // URLs que el código lee como BuildConfig.MS_MONITOREO_URL, etc.
         buildConfigField("String", "MS_MONITOREO_URL", "\"http://$msHost:8081/\"")
         buildConfigField("String", "MS_ALERTAS_URL", "\"http://$msHost:8082/\"")
+        buildConfigField("String", "MS_USUARIOS_URL", "\"http://$msHost:8083/\"")
         buildConfigField("String", "OPEN_METEO_URL", "\"https://api.open-meteo.com/\"")
     }
 

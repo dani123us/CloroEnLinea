@@ -53,6 +53,9 @@ interface GranjaDao {
     @Query("SELECT id FROM granjas")
     suspend fun obtenerIdsGranjas(): List<String>
 
+    @Query("SELECT * FROM granjas ORDER BY id")
+    suspend fun obtenerGranjas(): List<GranjaEntity>
+
     @Query("SELECT * FROM granjas WHERE id IN (:ids) ORDER BY nombre")
     fun observarGranjas(ids: List<String>): Flow<List<GranjaEntity>>
 

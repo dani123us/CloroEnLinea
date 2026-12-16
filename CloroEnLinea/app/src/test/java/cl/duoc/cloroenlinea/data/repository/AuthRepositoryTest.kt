@@ -1,13 +1,20 @@
 package cl.duoc.cloroenlinea.data.repository
 
 import cl.duoc.cloroenlinea.data.local.SesionManager
+import cl.duoc.cloroenlinea.data.local.dao.GranjaDao
 import cl.duoc.cloroenlinea.data.local.dao.UsuarioDao
+import cl.duoc.cloroenlinea.data.local.entity.GranjaEntity
 import cl.duoc.cloroenlinea.data.local.entity.UsuarioEntity
+import cl.duoc.cloroenlinea.data.remote.ResultadoApi
+import cl.duoc.cloroenlinea.data.remote.UsuariosApiService
+import cl.duoc.cloroenlinea.data.remote.dto.PreguntaDto
 import cl.duoc.cloroenlinea.domain.Seguridad
 import cl.duoc.cloroenlinea.domain.model.Rol
+import cl.duoc.cloroenlinea.util.Datos
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import java.io.IOException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,18 +22,22 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import retrofit2.Response
 
 /**
- * Pruebas del login. Se MOCKEAN el DAO de usuarios (base de datos) y el SesionManager (DataStore):
- * así la prueba no necesita un teléfono ni una base real.
+ * Pruebas de autenticación. Se MOCKEAN el DAO (Room), el SesionManager (DataStore) y la API de
+ * ms-usuarios (Retrofit): así la prueba no necesita teléfono, base de datos ni servidor.
  */
 class AuthRepositoryTest {
 
-    private val usuarioDao = mockk<UsuarioDao>()
+    private val usuarioDao = mockk<UsuarioDao>(relaxUnitFun = true)
+    private val granjaDao = mockk<GranjaDao>()
     private val sesionManager = mockk<SesionManager>(relaxed = true)
+    private val api = mockk<UsuariosApiService>()
     private lateinit var repo: AuthRepository
 
-    private val camila = UsuarioEntity(1, "Camila Rojas", "operario@cloro.cl", Seguridad.hashPassword("operario@cloro.cl", "Cloro123"), Rol.OPERARIO)
+    private val hashCamila = Seguridad.hashPassword("operario@cloro.cl", "Cloro123")
+    private val camila = UsuarioEntity(1, "Camila Rojas", "operario@cloro.cl", hashCamila, Rol.OPERARIO)
 
     @Before
     fun preparar() {
@@ -34,24 +45,100 @@ class AuthRepositoryTest {
         coEvery { usuarioDao.buscarPorEmail("operario@cloro.cl") } returns camila
         coEvery { usuarioDao.obtenerPorId(1) } returns camila
         coEvery { usuarioDao.obtenerGranjasDeUsuario(1) } returns listOf("G1")
-        repo = AuthRepository(usuarioDao, sesionManager)
+        coEvery { granjaDao.obtenerIdsGranjas() } returns listOf("G1", "G2", "G3")
+        coEvery { api.login(any()) } throws IOException("sin red") // por defecto: servidor apagado
+        repo = AuthRepository(usuarioDao, granjaDao, sesionManager, api)
     }
 
+    // ---------- Login contra ms-usuarios ----------
+
     @Test
-    fun loginCorrectoGuardaLaSesion() = runTest {
+    fun loginRemotoGuardaCopiaLocalYSesion() = runTest {
+        coEvery { api.login(any()) } returns Datos.usuarioDto(1, Rol.OPERARIO, granjas = listOf("G1", "G9"))
+
         val r = repo.login(" Operario@Cloro.cl ", "Cloro123")
 
-        assertTrue(r is ResultadoLogin.Exito)
-        assertEquals(listOf("G1"), repo.sesion.value?.granjaIds)
+        assertTrue(r is ResultadoLogin.Exito && !r.sinConexion)
+        coVerify { api.login(match { it.email == "operario@cloro.cl" }) }
+        // G9 no existe en la base local: se descarta para no romper la clave foránea
+        coVerify { usuarioDao.guardarUsuario(match { it.passwordHash == hashCamila }, listOf("G1")) }
         coVerify { sesionManager.guardarUsuarioId(1) }
+        assertEquals(listOf("G1"), repo.sesion.value?.granjaIds)
     }
 
     @Test
-    fun contrasenaIncorrectaOUsuarioInexistente() = runTest {
+    fun loginRemotoRechazado() = runTest {
+        coEvery { api.login(any()) } throws Datos.errorHttp(401, "Correo o contraseña incorrectos")
         assertEquals(ResultadoLogin.CredencialesInvalidas, repo.login("operario@cloro.cl", "otra123"))
-        assertEquals(ResultadoLogin.CredencialesInvalidas, repo.login("nadie@cloro.cl", "Cloro123"))
+
+        coEvery { api.login(any()) } throws Datos.errorHttp(403, "Tu cuenta está desactivada")
+        assertEquals(ResultadoLogin.Rechazado("Tu cuenta está desactivada"), repo.login("operario@cloro.cl", "Cloro123"))
         assertNull(repo.sesion.value)
     }
+
+    @Test
+    fun sinConexionSeValidaContraLaCopiaLocal() = runTest {
+        val r = repo.login("operario@cloro.cl", "Cloro123")
+        assertTrue(r is ResultadoLogin.Exito && r.sinConexion)
+
+        assertEquals(ResultadoLogin.CredencialesInvalidas, repo.login("operario@cloro.cl", "otra123"))
+        assertEquals(ResultadoLogin.CredencialesInvalidas, repo.login("nadie@cloro.cl", "Cloro123"))
+    }
+
+    // ---------- Registro y recuperación ----------
+
+    @Test
+    fun registroExitosoGuardaCopiaLocal() = runTest {
+        coEvery { granjaDao.obtenerGranjas() } returns listOf(GranjaEntity("G1", "Granja El Peumo", "Melipilla"))
+        coEvery { api.registrar(any()) } returns Datos.usuarioDto(17, Rol.OPERARIO, granjas = listOf("G2"))
+
+        assertEquals(1, repo.granjasDisponibles().size)
+        val r = repo.registrar(" Ana Pérez ", "Ana@Cloro.cl", "secreta1", "G2", "¿Mascota?", " Firulais ")
+
+        assertTrue(r is ResultadoApi.Exito)
+        coVerify {
+            api.registrar(match { it.nombre == "Ana Pérez" && it.email == "ana@cloro.cl" && it.respuesta == "Firulais" })
+        }
+        coVerify { usuarioDao.guardarUsuario(match { it.id == 17L }, listOf("G2")) }
+    }
+
+    @Test
+    fun registroConCorreoRepetidoNoGuardaNada() = runTest {
+        coEvery { api.registrar(any()) } throws Datos.errorHttp(409, "Ya existe una cuenta con el correo ana@cloro.cl")
+        val r = repo.registrar("Ana", "ana@cloro.cl", "secreta1", "G1", "p", "r")
+        assertEquals(ResultadoApi.Error(409, "Ya existe una cuenta con el correo ana@cloro.cl"), r)
+        coVerify(exactly = 0) { usuarioDao.guardarUsuario(any(), any()) }
+    }
+
+    @Test
+    fun preguntaDeSeguridad() = runTest {
+        coEvery { api.pregunta("operario@cloro.cl") } returns PreguntaDto("operario@cloro.cl", "¿Mascota?")
+        assertEquals(ResultadoApi.Exito("¿Mascota?"), repo.obtenerPregunta(" Operario@cloro.cl"))
+
+        coEvery { api.pregunta("nadie@cloro.cl") } throws Datos.errorHttp(404, "No existe una cuenta con ese correo")
+        assertEquals(ResultadoApi.Error(404, "No existe una cuenta con ese correo"), repo.obtenerPregunta("nadie@cloro.cl"))
+
+        coEvery { api.pregunta(any()) } throws IOException()
+        assertEquals(ResultadoApi.SinConexion, repo.obtenerPregunta("operario@cloro.cl"))
+    }
+
+    @Test
+    fun recuperarActualizaLaContrasenaLocal() = runTest {
+        coEvery { api.recuperar(any()) } returns Response.success(204, Unit)
+        assertTrue(repo.recuperarPassword("operario@cloro.cl", " cloro ", "Nueva123") is ResultadoApi.Exito)
+        coVerify { api.recuperar(match { it.respuesta == "cloro" && it.nuevaPassword == "Nueva123" }) }
+        coVerify { usuarioDao.actualizarPassword("operario@cloro.cl", Seguridad.hashPassword("operario@cloro.cl", "Nueva123")) }
+    }
+
+    @Test
+    fun recuperarConRespuestaIncorrectaNoCambiaNada() = runTest {
+        coEvery { api.recuperar(any()) } throws Datos.errorHttp(400, "La respuesta de seguridad no es correcta")
+        val r = repo.recuperarPassword("operario@cloro.cl", "perro", "Nueva123")
+        assertEquals(ResultadoApi.Error(400, "La respuesta de seguridad no es correcta"), r)
+        coVerify(exactly = 0) { usuarioDao.actualizarPassword(any(), any()) }
+    }
+
+    // ---------- Sesión ----------
 
     @Test
     fun restaurarSesionDesdeDataStore() = runTest {

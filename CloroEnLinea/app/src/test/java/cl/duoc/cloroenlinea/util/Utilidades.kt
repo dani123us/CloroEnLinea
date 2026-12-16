@@ -40,6 +40,10 @@ object Datos {
     val operario = UsuarioSesion(1, "Camila Rojas", "operario@cloro.cl", Rol.OPERARIO, listOf("G1"))
     val supervisor = UsuarioSesion(10, "Rodrigo Silva", "supervisor@cloro.cl", Rol.SUPERVISOR, listOf("G1", "G2"))
     val jefatura = UsuarioSesion(14, "Patricio Reyes", "jefatura@cloro.cl", Rol.JEFATURA, listOf("G1", "G2", "G3"))
+    val administrador = UsuarioSesion(16, "Sofía Ramírez", "admin@cloro.cl", Rol.ADMINISTRADOR, listOf("G1", "G2", "G3"))
+
+    fun usuarioDto(id: Long = 1, rol: Rol = Rol.OPERARIO, activo: Boolean = true, granjas: List<String> = listOf("G1")) =
+        cl.duoc.cloroenlinea.data.remote.dto.UsuarioDto(id, "Usuario $id", "u$id@cloro.cl", rol, activo, granjas)
 
     fun punto(codigo: String = "G1-BB-02", granja: String = "G1") =
         PuntoMedicionEntity(codigo, granja, "Galpón 2", TipoPunto.BEBEDERO, "Extremo", -33.68, -71.21)
