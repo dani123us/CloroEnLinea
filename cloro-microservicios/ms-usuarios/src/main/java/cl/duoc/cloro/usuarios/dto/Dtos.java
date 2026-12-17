@@ -43,6 +43,13 @@ public final class Dtos {
             @NotNull(message = "El rol es obligatorio") Rol rol,
             @NotNull(message = "Indica si la cuenta está activa") Boolean activo) { }
 
+    /** Modificación de perfil: el usuario cambia su nombre y, si quiere, su contraseña. */
+    public record CambioPerfilRequest(
+            @NotBlank(message = "El nombre es obligatorio")
+            @Size(min = 3, max = 60, message = "El nombre debe tener entre 3 y 60 caracteres") String nombre,
+            String passwordActual,
+            @Size(min = 6, message = "La contraseña nueva debe tener al menos 6 caracteres") String passwordNueva) { }
+
     public record PreguntaResponse(String email, String pregunta) { }
 
     public record UsuarioResponse(Long id, String nombre, String email, Rol rol, boolean activo, List<String> granjaIds) {

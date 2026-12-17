@@ -1,5 +1,6 @@
 package cl.duoc.cloro.usuarios.controller;
 
+import cl.duoc.cloro.usuarios.dto.Dtos.CambioPerfilRequest;
 import cl.duoc.cloro.usuarios.dto.Dtos.CambioUsuarioRequest;
 import cl.duoc.cloro.usuarios.dto.Dtos.UsuarioResponse;
 import cl.duoc.cloro.usuarios.service.UsuarioService;
@@ -41,5 +42,13 @@ public class UsuarioController {
                                       @PathVariable Long id,
                                       @Valid @RequestBody CambioUsuarioRequest request) {
         return UsuarioResponse.de(service.actualizar(adminId, id, request));
+    }
+
+    /** Modificación de perfil: el encabezado debe ser el mismo usuario que se modifica. */
+    @PutMapping("/{id}/perfil")
+    public UsuarioResponse actualizarPerfil(@RequestHeader(ENCABEZADO_USUARIO) Long usuarioId,
+                                            @PathVariable Long id,
+                                            @Valid @RequestBody CambioPerfilRequest request) {
+        return UsuarioResponse.de(service.actualizarPerfil(usuarioId, id, request));
     }
 }

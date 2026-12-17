@@ -1,5 +1,6 @@
 package cl.duoc.cloro.usuarios.service;
 
+import cl.duoc.cloro.usuarios.dto.Dtos.CambioPerfilRequest;
 import cl.duoc.cloro.usuarios.dto.Dtos.CambioUsuarioRequest;
 import cl.duoc.cloro.usuarios.dto.Dtos.LoginRequest;
 import cl.duoc.cloro.usuarios.dto.Dtos.RecuperarRequest;
@@ -73,6 +74,25 @@ public class UsuarioService {
         }
         u.setPasswordHash(hash(u.getEmail(), r.nuevaPassword()));
         repository.save(u);
+    }
+
+    // ---------- Modificación de perfil (cada usuario el suyo) ----------
+
+    @Transactional
+    public Usuario actualizarPerfil(Long usuarioId, Long id, CambioPerfilRequest r) {
+        if (usuarioId == null || !usuarioId.equals(id)) {
+            throw new NegocioException(HttpStatus.FORBIDDEN, "Solo puedes modificar tu propio perfil");
+        }
+        Usuario u = repository.findById(id)
+                .orElseThrow(() -> new NegocioException(HttpStatus.NOT_FOUND, "No existe el usuario " + id));
+        if (r.passwordNueva() != null && !r.passwordNueva().isBlank()) {
+            if (r.passwordActual() == null || !u.getPasswordHash().equals(hash(u.getEmail(), r.passwordActual()))) {
+                throw new NegocioException(HttpStatus.BAD_REQUEST, "La contraseña actual no es correcta");
+            }
+            u.setPasswordHash(hash(u.getEmail(), r.passwordNueva()));
+        }
+        u.setNombre(r.nombre().trim().replaceAll("\\s+", " "));
+        return repository.save(u);
     }
 
     // ---------- Gestión de usuarios (solo ADMINISTRADOR) ----------

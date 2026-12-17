@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import cl.duoc.cloro.usuarios.dto.Dtos.CambioPerfilRequest;
 import cl.duoc.cloro.usuarios.dto.Dtos.CambioUsuarioRequest;
 import cl.duoc.cloro.usuarios.dto.Dtos.LoginRequest;
 import cl.duoc.cloro.usuarios.dto.Dtos.RecuperarRequest;
@@ -146,5 +147,43 @@ class UsuarioServiceTest {
         NegocioException noExiste = assertThrows(NegocioException.class,
                 () -> service.actualizar(16L, 99L, new CambioUsuarioRequest(Rol.OPERARIO, true)));
         assertEquals(HttpStatus.NOT_FOUND, noExiste.getEstado());
+    }
+
+    @Test
+    void modificarPerfilCambiaNombreYContrasena() {
+        Usuario u = usuario(1, "operario@cloro.cl", Rol.OPERARIO);
+        when(repository.findById(1L)).thenReturn(Optional.of(u));
+        when(repository.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        Usuario r = service.actualizarPerfil(1L, 1L, new CambioPerfilRequest("  Camila   Rojas ", "Cloro123", "Nueva456"));
+
+        assertEquals("Camila Rojas", r.getNombre());
+        assertEquals(UsuarioService.hash("operario@cloro.cl", "Nueva456"), r.getPasswordHash());
+    }
+
+    @Test
+    void modificarPerfilSoloNombreNoTocaLaContrasena() {
+        Usuario u = usuario(1, "operario@cloro.cl", Rol.OPERARIO);
+        when(repository.findById(1L)).thenReturn(Optional.of(u));
+        when(repository.save(any())).thenAnswer(i -> i.getArgument(0));
+
+        Usuario r = service.actualizarPerfil(1L, 1L, new CambioPerfilRequest("Camila Rojas", null, null));
+
+        assertEquals(UsuarioService.hash("operario@cloro.cl", "Cloro123"), r.getPasswordHash());
+    }
+
+    @Test
+    void modificarPerfilRechazaContrasenaActualIncorrectaYOtroUsuario() {
+        Usuario u = usuario(1, "operario@cloro.cl", Rol.OPERARIO);
+        when(repository.findById(1L)).thenReturn(Optional.of(u));
+
+        NegocioException e = assertThrows(NegocioException.class,
+                () -> service.actualizarPerfil(1L, 1L, new CambioPerfilRequest("Camila", "otra123", "Nueva456")));
+        assertEquals(HttpStatus.BAD_REQUEST, e.getEstado());
+
+        NegocioException ajeno = assertThrows(NegocioException.class,
+                () -> service.actualizarPerfil(2L, 1L, new CambioPerfilRequest("Camila", null, null)));
+        assertEquals(HttpStatus.FORBIDDEN, ajeno.getEstado());
+        verify(repository, never()).save(any());
     }
 }
