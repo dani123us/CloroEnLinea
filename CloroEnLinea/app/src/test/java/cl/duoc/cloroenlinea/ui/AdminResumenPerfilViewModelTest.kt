@@ -228,4 +228,38 @@ class AdminResumenPerfilViewModelTest {
         coVerify { auth.logout() }
         assertTrue(vm.uiState.value.sesionCerrada)
     }
+
+    @Test
+    fun editarPerfilValidaYGuarda() = runTest(reglaMain.dispatcher) {
+        val vm = PerfilViewModel(auth, repo)
+        val mensajes = mutableListOf<String>()
+        backgroundScope.launch { vm.mensajes.collect { mensajes += it } }
+
+        vm.abrirEdicion()
+        assertTrue(vm.formulario.value.abierto)
+        assertEquals("Rodrigo Silva", vm.formulario.value.nombre)
+
+        // Nombre inválido: no se llama al servidor
+        vm.onNombreChange("R2")
+        vm.guardarPerfil()
+        assertNotNull(vm.formulario.value.errorNombre)
+        coVerify(exactly = 0) { auth.actualizarPerfil(any(), any(), any()) }
+
+        // El servidor dice que la contraseña actual no es correcta: el error va en ese campo
+        coEvery { auth.actualizarPerfil(any(), any(), any()) } returns ResultadoApi.Error(400, "La contraseña actual no es correcta")
+        vm.onNombreChange("Rodrigo Silva Pérez")
+        vm.onPasswordActualChange("otra123")
+        vm.onPasswordNuevaChange("Nueva456")
+        vm.onConfirmacionChange("Nueva456")
+        vm.guardarPerfil()
+        assertEquals("La contraseña actual no es correcta", vm.formulario.value.errorPasswordActual)
+
+        // Todo correcto: guarda y cierra el formulario
+        coEvery { auth.actualizarPerfil(any(), any(), any()) } returns ResultadoApi.Exito(Datos.supervisor)
+        vm.onPasswordActualChange("Cloro123")
+        vm.guardarPerfil()
+        coVerify { auth.actualizarPerfil("Rodrigo Silva Pérez", "Cloro123", "Nueva456") }
+        assertFalse(vm.formulario.value.abierto)
+        assertEquals("Perfil y contraseña actualizados", mensajes.last())
+    }
 }
