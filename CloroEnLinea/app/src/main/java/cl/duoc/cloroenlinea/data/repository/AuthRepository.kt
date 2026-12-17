@@ -7,6 +7,7 @@ import cl.duoc.cloroenlinea.data.local.entity.GranjaEntity
 import cl.duoc.cloroenlinea.data.local.entity.UsuarioEntity
 import cl.duoc.cloroenlinea.data.remote.ResultadoApi
 import cl.duoc.cloroenlinea.data.remote.UsuariosApiService
+import cl.duoc.cloroenlinea.data.remote.dto.CambioPerfilRequest
 import cl.duoc.cloroenlinea.data.remote.dto.LoginRequest
 import cl.duoc.cloroenlinea.data.remote.dto.RecuperarRequest
 import cl.duoc.cloroenlinea.data.remote.dto.RegistroRequest
@@ -95,6 +96,35 @@ class AuthRepository(
         // La copia local también se actualiza, para que la nueva contraseña sirva sin conexión
         if (r is ResultadoApi.Exito) usuarioDao.actualizarPassword(correo, Seguridad.hashPassword(correo, nuevaPassword))
         return r
+    }
+
+    // ---------- Modificación de perfil (requiere conexión con ms-usuarios) ----------
+
+    /**
+     * Cambia el nombre y, si viene passwordNueva, también la contraseña.
+     * Primero se guarda en ms-usuarios (fuente oficial) y después en la copia local y la sesión.
+     */
+    suspend fun actualizarPerfil(nombre: String, passwordActual: String?, passwordNueva: String?): ResultadoApi<UsuarioSesion> {
+        val actual = _sesion.value ?: return ResultadoApi.Error(401, "No hay una sesión activa")
+        val cambiaPassword = !passwordNueva.isNullOrEmpty()
+        val r = llamarApi {
+            api.actualizarPerfil(
+                actual.id, actual.id,
+                CambioPerfilRequest(nombre.trim(), passwordActual.takeIf { cambiaPassword }, passwordNueva.takeIf { cambiaPassword })
+            )
+        }
+        return when (r) {
+            is ResultadoApi.Exito -> {
+                val local = usuarioDao.obtenerPorId(actual.id)
+                val hash = if (cambiaPassword) Seguridad.hashPassword(actual.email, passwordNueva!!) else local?.passwordHash.orEmpty()
+                guardarCopiaLocal(r.datos, hash)
+                val sesion = checkNotNull(usuarioDao.obtenerPorId(actual.id)).aSesion()
+                _sesion.value = sesion
+                ResultadoApi.Exito(sesion)
+            }
+            is ResultadoApi.Error -> r
+            ResultadoApi.SinConexion -> ResultadoApi.SinConexion
+        }
     }
 
     // ---------- Sesión ----------

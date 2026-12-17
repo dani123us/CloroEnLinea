@@ -109,6 +109,9 @@ data class RecuperarRequest(val email: String, val respuesta: String, val nuevaP
 
 data class CambioUsuarioRequest(val rol: Rol, val activo: Boolean)
 
+/** Modificación de perfil: passwordActual y passwordNueva van en null si solo se cambia el nombre. */
+data class CambioPerfilRequest(val nombre: String, val passwordActual: String?, val passwordNueva: String?)
+
 // ---------- API externa: Open-Meteo ----------
 
 /** Respuesta de https://api.open-meteo.com/v1/forecast?...&current=... */

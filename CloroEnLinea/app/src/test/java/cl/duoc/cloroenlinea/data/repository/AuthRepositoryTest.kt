@@ -165,4 +165,29 @@ class AuthRepositoryTest {
         assertNull(repo.sesion.value)
         coVerify { sesionManager.cerrarSesion() }
     }
+
+    // ---------- Modificación de perfil ----------
+
+    @Test
+    fun modificarPerfilActualizaServidorCopiaLocalYSesion() = runTest {
+        coEvery { api.login(any()) } returns Datos.usuarioDto(1, Rol.OPERARIO)
+        repo.login("operario@cloro.cl", "Cloro123")
+        coEvery { api.actualizarPerfil(1, 1, any()) } returns Datos.usuarioDto(1, Rol.OPERARIO)
+
+        val r = repo.actualizarPerfil("Camila Rojas Soto", "Cloro123", "Nueva456")
+
+        assertTrue(r is ResultadoApi.Exito)
+        coVerify { api.actualizarPerfil(1, 1, match { it.passwordNueva == "Nueva456" && it.nombre == "Camila Rojas Soto" }) }
+        coVerify { usuarioDao.guardarUsuario(match { it.passwordHash == Seguridad.hashPassword("operario@cloro.cl", "Nueva456") }, any()) }
+    }
+
+    @Test
+    fun modificarPerfilSinConexionOSinSesion() = runTest {
+        assertTrue(repo.actualizarPerfil("Camila", null, null) is ResultadoApi.Error) // sin login
+
+        coEvery { api.login(any()) } returns Datos.usuarioDto(1, Rol.OPERARIO)
+        repo.login("operario@cloro.cl", "Cloro123")
+        coEvery { api.actualizarPerfil(any(), any(), any()) } throws IOException("sin red")
+        assertEquals(ResultadoApi.SinConexion, repo.actualizarPerfil("Camila", null, null))
+    }
 }

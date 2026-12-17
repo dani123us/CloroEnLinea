@@ -1,6 +1,7 @@
 package cl.duoc.cloroenlinea.data.remote
 
 import cl.duoc.cloroenlinea.data.remote.dto.AccionDto
+import cl.duoc.cloroenlinea.data.remote.dto.CambioPerfilRequest
 import cl.duoc.cloroenlinea.data.remote.dto.CambioUsuarioRequest
 import cl.duoc.cloroenlinea.data.remote.dto.LoginRequest
 import cl.duoc.cloroenlinea.data.remote.dto.PreguntaDto
@@ -116,5 +117,13 @@ interface UsuariosApiService {
         @Header("X-Usuario-Id") adminId: Long,
         @Path("id") id: Long,
         @Body cambio: CambioUsuarioRequest
+    ): UsuarioDto
+
+    /** Modificación de perfil: el encabezado debe ser el mismo usuario que se modifica. */
+    @PUT("api/usuarios/{id}/perfil")
+    suspend fun actualizarPerfil(
+        @Header("X-Usuario-Id") usuarioId: Long,
+        @Path("id") id: Long,
+        @Body cambio: CambioPerfilRequest
     ): UsuarioDto
 }

@@ -54,6 +54,10 @@ object Validadores {
         else -> null
     }
 
+    /** Modificación de perfil: mismas reglas que una cuenta nueva y distinta de la actual. */
+    fun validarCambioPassword(actual: String, nueva: String): String? =
+        validarPasswordNueva(nueva) ?: if (nueva == actual) "Debe ser distinta de la actual" else null
+
     fun validarConfirmacion(password: String, confirmacion: String): String? = when {
         confirmacion.isBlank() -> "Repite la contraseña"
         confirmacion != password -> "Las contraseñas no coinciden"

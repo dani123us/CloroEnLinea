@@ -106,4 +106,12 @@ class ValidadoresTest {
         assertNotNull(Validadores.validarRespuestaSeguridad("a"))
         assertNull(Validadores.validarRespuestaSeguridad("cloro"))
     }
+
+    @Test
+    fun cambioDeContrasenaEnPerfil() {
+        assertNotNull(Validadores.validarCambioPassword("Cloro123", "abc"))       // muy corta
+        assertNotNull(Validadores.validarCambioPassword("Cloro123", "solotexto")) // sin números
+        assertNotNull(Validadores.validarCambioPassword("Cloro123", "Cloro123"))  // igual a la actual
+        assertNull(Validadores.validarCambioPassword("Cloro123", "Nueva456"))
+    }
 }
